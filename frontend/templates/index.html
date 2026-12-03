@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="AeroSim — educational aircraft physics and flight simulation studio">
+  <title>AeroSim — Flight Physics Studio</title>
+  <link rel="icon" href="/static/assets/favicon.svg">
+  <link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css"><link rel="stylesheet" href="/static/css/instruments.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><i data-lucide="plane"></i></div><div><div class="brand-name">AEROSIM</div><div class="brand-sub">Flight Physics Studio</div></div></div>
+    <nav class="nav">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Flight Deck</span><span class="nav-index">01</span></button>
+      <button class="nav-item" data-view="library"><i data-lucide="library"></i><span>Aircraft Library</span><span class="nav-index">02</span></button>
+      <button class="nav-item" data-view="designer"><i data-lucide="pencil-ruler"></i><span>Aircraft Designer</span><span class="nav-index">03</span></button>
+      <div class="nav-label">Simulation</div>
+      <button class="nav-item" data-view="simulator"><i data-lucide="monitor"></i><span>Flight Simulator</span><span class="nav-index">04</span></button>
+      <button class="nav-item" data-view="aerodynamics"><i data-lucide="wind"></i><span>Aerodynamics Lab</span><span class="nav-index">05</span></button>
+      <button class="nav-item" data-view="environment"><i data-lucide="cloud-sun"></i><span>Environmental Lab</span><span class="nav-index">06</span></button>
+      <div class="nav-label">Analysis</div>
+      <button class="nav-item" data-view="recorder"><i data-lucide="radio"></i><span>Flight Recorder</span><span class="nav-index">07</span></button>
+      <button class="nav-item" data-view="performance"><i data-lucide="chart-line"></i><span>Performance Analysis</span><span class="nav-index">08</span></button>
+      <button class="nav-item" data-view="experiments"><i data-lucide="flask-conical"></i><span>Experiments</span><span class="nav-index">09</span></button>
+      <div class="nav-label">System</div>
+      <button class="nav-item" data-view="settings"><i data-lucide="settings"></i><span>Settings</span><span class="nav-index">10</span></button>
+    </nav>
+    <div class="sidebar-footer"><div class="system-line"><span class="system-dot"></span><span>LOCAL ENGINE · v1.0.0</span></div></div>
+  </aside>
+
+  <header class="topbar">
+    <div class="breadcrumb">AeroSim&nbsp; / &nbsp;<strong id="breadcrumb">Flight Deck</strong></div><div class="topbar-spacer"></div>
+    <span id="top-status" class="badge">Idle</span>
+    <div class="aircraft-selector"><label for="aircraft-select">Active profile</label><select id="aircraft-select" class="input" aria-label="Active aircraft"></select></div>
+    <div class="clock" id="utc-clock">00:00:00 UTC</div>
+    <button id="top-sim-toggle" class="btn btn-primary top-sim-button"><i data-lucide="play"></i><span>Start</span></button>
+  </header>
+
+  <main class="main">
+    <section class="view active" id="view-dashboard">
+      <div class="section-head"><div><h1>Flight Deck</h1><p>Understand flight. Explore physics.</p></div><div class="section-actions"><button class="btn" data-go="recorder"><i data-lucide="folder-open"></i>Open flight</button><button class="btn btn-primary" data-action="new-flight"><i data-lucide="plus"></i>New flight</button></div></div>
+      <div class="dashboard-grid"><div class="dashboard-left">
+        <div class="panel hero-aircraft"><div class="aircraft-identity"><div class="aircraft-category" id="dash-category">Aircraft profile</div><h2 id="dash-aircraft-name">No aircraft selected</h2><p id="dash-aircraft-desc">Select a profile to inspect its configuration and begin a simulation.</p><div class="divider"></div><div class="quick-grid">
+          <button class="quick-action" data-action="new-flight"><i data-lucide="play"></i>Start new flight</button>
+          <button class="quick-action" data-go="designer"><i data-lucide="sliders-horizontal"></i>Configure aircraft</button>
+          <button class="quick-action" data-go="aerodynamics"><i data-lucide="wind"></i>Aerodynamics lab</button>
+          <button class="quick-action" data-go="recorder"><i data-lucide="history"></i>Flight recordings</button>
+        </div></div><div class="aircraft-schematic" id="dash-schematic"></div></div>
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="metric-label">Simulation time</div><div class="metric-value" id="dash-total-time">0.0</div><div class="metric-unit">seconds logged</div></div>
+          <div class="metric-card"><div class="metric-label">Saved flights</div><div class="metric-value" id="dash-flight-count">0</div><div class="metric-unit">recordings</div></div>
+          <div class="metric-card"><div class="metric-label">Experiments</div><div class="metric-value" id="dash-exp-count">0</div><div class="metric-unit">saved runs</div></div>
+          <div class="metric-card"><div class="metric-label">Aircraft profiles</div><div class="metric-value" id="dash-aircraft-count">0</div><div class="metric-unit">available</div></div>
+        </div>
+        <div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="activity"></i>Current simulation</div><span class="badge" id="dash-sim-badge">Not started</span></div><div class="panel-body"><div class="form-grid" style="grid-template-columns:repeat(4,1fr)" id="dash-current"></div></div></div>
+      </div><div class="dashboard-right">
+        <div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="clock-3"></i>Last recorded flight</div></div><div class="panel-body" id="dash-last-flight"><div class="empty">No flights recorded</div></div></div>
+        <div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="plane"></i>Available profiles</div><button class="btn btn-sm btn-ghost" data-go="library">View all</button></div><div class="panel-body profile-list" id="dash-profiles"></div></div>
+        <div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="flask-conical"></i>Recent experiments</div></div><div class="panel-body profile-list" id="dash-experiments"><div class="empty">No experiments saved</div></div></div>
+      </div></div>
+    </section>
+
+    <section class="view" id="view-library">
+      <div class="section-head"><div><h1>Aircraft Library</h1><p>Synthetic, configurable aircraft profiles. Values are educational estimates, not certified aircraft data.</p></div><div class="section-actions"><button class="btn" id="restore-aircraft"><i data-lucide="rotate-ccw"></i>Restore defaults</button><button class="btn" id="duplicate-aircraft"><i data-lucide="copy"></i>Duplicate</button><button class="btn btn-primary" data-action="new-flight"><i data-lucide="play"></i>Fly selected</button></div></div>
+      <div class="library-grid"><div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="database"></i>Configuration database</div><span class="badge" id="library-count">0 profiles</span></div><div class="aircraft-list" id="aircraft-list"></div></div><div id="aircraft-detail"></div></div>
+    </section>
+
+    <section class="view" id="view-designer">
+      <div class="section-head"><div><h1>Aircraft Designer</h1><p>Modify physical, aerodynamic, control and propulsion parameters. All values use SI units.</p></div><div class="section-actions"><button class="btn" id="designer-reset"><i data-lucide="rotate-ccw"></i>Revert</button><button class="btn btn-primary" id="designer-save"><i data-lucide="save"></i>Save configuration</button></div></div>
+      <div class="designer-grid"><div class="panel designer-form" id="designer-form"></div><aside class="panel design-preview"><div class="panel-header"><div class="panel-title"><i data-lucide="drafting-compass"></i>Geometry & derived values</div></div><div class="design-canvas" id="design-canvas"></div><div class="panel-body derived-grid" id="derived-values"></div></aside></div>
+    </section>
+
+    <section class="view" id="view-simulator">
+      <div class="section-head"><div><h1>Flight Simulator</h1><p>Fixed-step Python physics · quaternion attitude · live aerodynamic state</p></div><div class="section-actions"><button class="btn btn-sm" id="sim-reset"><i data-lucide="rotate-ccw"></i>Reset</button><button class="btn btn-sm" id="sim-pause"><i data-lucide="pause"></i>Pause</button><button class="btn btn-sm btn-primary" id="sim-record"><i data-lucide="circle"></i>Record</button><select id="sim-speed" class="input" style="width:80px;height:27px"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></div></div>
+      <div class="stall-banner" id="stall-banner">STALL · REDUCE ANGLE OF ATTACK · ADD POWER</div>
+      <div class="panel hidden" id="sim-replay-bar" style="margin-bottom:9px"><div class="panel-body" style="padding:8px 10px;display:flex;align-items:center;gap:8px"><span class="badge warning">Replay</span><button class="btn btn-sm" id="sim-replay-toggle"><i data-lucide="play"></i>Play</button><span class="mono small" id="sim-replay-time" style="min-width:105px">00:00.0 / 00:00.0</span><input type="range" class="timeline" id="sim-replay-timeline" min="0" max="1000" value="0" style="flex:1"><button class="btn btn-sm" id="sim-replay-exit">Exit replay</button></div></div>
+      <div class="simulator-grid"><div class="sim-left">
+        <div class="viewport-wrap" id="viewport"><div class="viewport-top"><span class="viewport-readout" id="viewport-state">NO ACTIVE SIMULATION</span><span class="viewport-readout" id="viewport-fps">60 FPS</span></div><div class="viewport-warning" id="viewport-warning"></div><div class="camera-bar" id="camera-bar"><button data-camera="chase" class="active">Chase</button><button data-camera="external">External</button><button data-camera="side">Side</button><button data-camera="top">Top</button><button data-camera="free">Free</button></div><div class="force-legend"><span style="color:#65B9C7">━</span> Lift&nbsp; <span style="color:#D5A45D">━</span> Drag<br><span style="color:#D46C65">━</span> Thrust&nbsp; <span style="color:#929DA3">━</span> Weight</div></div>
+        <div class="instruments-panel">
+          <div class="instrument"><canvas id="inst-asi" width="180" height="150"></canvas><div class="instrument-label" id="label-asi">Airspeed · kt</div></div>
+          <div class="instrument"><canvas id="inst-ai" width="180" height="150"></canvas><div class="instrument-label">Attitude</div></div>
+          <div class="instrument"><canvas id="inst-alt" width="180" height="150"></canvas><div class="instrument-label" id="label-alt">Altitude · ft</div></div>
+          <div class="instrument"><canvas id="inst-vsi" width="180" height="150"></canvas><div class="instrument-label">Vertical speed</div></div>
+          <div class="instrument"><canvas id="inst-hsi" width="180" height="150"></canvas><div class="instrument-label">Heading</div></div>
+          <div class="instrument"><canvas id="inst-turn" width="180" height="150"></canvas><div class="instrument-label">Turn · Throttle</div></div>
+        </div>
+        <div class="telemetry-grid" id="telemetry-grid"></div>
+      </div><aside class="sim-controls">
+        <div class="panel control-group"><div class="panel-title"><i data-lucide="sliders-horizontal"></i>Flight controls</div><div id="flight-controls"></div><div class="control-buttons"><button class="btn btn-sm" id="center-controls">Center</button><button class="btn btn-sm" id="flaps-toggle">Flaps</button><button class="btn btn-sm" id="gear-toggle">Gear</button></div></div>
+        <div class="panel control-group"><div class="panel-title"><i data-lucide="cloud-sun"></i>Environment</div><div id="sim-environment" style="margin-top:8px"></div><button class="btn btn-sm" style="width:100%;margin-top:8px" data-go="environment">Configure conditions</button></div>
+        <div class="panel control-group"><div class="panel-title"><i data-lucide="keyboard"></i>Keyboard reference</div><div class="key-grid" style="margin-top:9px"><span><kbd class="key">W</kbd> <kbd class="key">S</kbd> Elevator</span><span><kbd class="key">A</kbd> <kbd class="key">D</kbd> Aileron</span><span><kbd class="key">Q</kbd> <kbd class="key">E</kbd> Rudder</span><span><kbd class="key">↑</kbd> <kbd class="key">↓</kbd> Throttle</span><span><kbd class="key">F</kbd> Flaps</span><span><kbd class="key">G</kbd> Gear</span><span><kbd class="key">Space</kbd> Pause</span><span><kbd class="key">R</kbd> Reset</span></div></div>
+      </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-aerodynamics">
+      <div class="section-head"><div><h1>Aerodynamics Lab</h1><p>Quasi-steady force model, drag polar and simplified post-stall behavior.</p></div><div class="section-actions"><label class="checkbox"><input type="checkbox" id="aero-compare-enabled"> Comparison mode</label><button class="btn btn-sm" id="aero-reset"><i data-lucide="rotate-ccw"></i>Reset</button></div></div>
+      <div class="lab-grid"><div class="panel lab-controls"><div class="panel-header"><div class="panel-title"><i data-lucide="sliders-horizontal"></i>Flow conditions</div></div><div class="panel-body" id="aero-controls"></div></div><div><div class="chart-grid"><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Lift & drag vs angle of attack</div></div><div class="chart-wrap"><canvas id="chart-aero-alpha"></canvas></div></div><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Force diagram · wind axes</div></div><div class="panel-body"><canvas class="force-canvas" id="force-diagram" width="600" height="280"></canvas><div class="force-key"><span style="--c:#65B9C7">Lift</span><span style="--c:#D5A45D">Drag</span><span style="--c:#D46C65">Thrust</span><span style="--c:#929DA3">Weight</span></div></div></div><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Lift-to-drag ratio vs airspeed</div></div><div class="chart-wrap"><canvas id="chart-aero-speed"></canvas></div></div><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Live force balance</div></div><div class="panel-body" id="aero-results"></div></div>
+          <div class="panel chart-panel wide"><div class="panel-header"><div class="panel-title">Simplified flight envelope · stall boundary and operating limit</div><span class="badge">Quasi-steady</span></div><div class="chart-wrap"><canvas id="chart-envelope"></canvas></div></div></div></div></div>
+    </section>
+
+    <section class="view" id="view-environment">
+      <div class="section-head"><div><h1>Environmental Lab</h1><p>ISA-based atmosphere, meteorological wind, turbulence and ground conditions.</p></div><div class="section-actions"><button class="btn" id="env-standard"><i data-lucide="rotate-ccw"></i>Standard day</button><button class="btn btn-primary" id="env-apply"><i data-lucide="check"></i>Apply to simulation</button></div></div>
+      <div class="env-grid"><div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="cloud-sun"></i>Conditions</div></div><div class="panel-body" id="environment-form"></div></div><div><div class="atmosphere-grid" id="atmosphere-readouts"></div><div class="panel" style="margin-top:10px"><div class="panel-header"><div class="panel-title"><i data-lucide="compass"></i>Wind vector</div><span class="badge" id="wind-description">Calm</span></div><div class="wind-visual"><canvas id="wind-canvas" width="600" height="320"></canvas></div></div><div class="notice" style="margin-top:10px">Wind direction is the direction FROM which the wind blows. Airspeed is computed from aircraft velocity relative to the moving air mass; ground speed is inertial NED velocity.</div></div></div>
+    </section>
+
+    <section class="view" id="view-recorder">
+      <div class="section-head"><div><h1>Flight Recorder</h1><p>Record real simulation telemetry, replay the timeline and compare two flights.</p></div><div class="section-actions"><span class="badge" id="recorder-status">Idle</span><button class="btn btn-sm" id="record-start"><i data-lucide="circle"></i>Start recording</button><button class="btn btn-sm" id="record-stop" disabled><i data-lucide="square"></i>Stop & save</button></div></div>
+      <div class="recorder-grid"><div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="database"></i>Saved recordings</div><button class="btn btn-sm btn-ghost" id="refresh-recordings"><i data-lucide="refresh-cw"></i></button></div><div class="recording-list" id="recording-list"></div></div><div><div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="info"></i>Flight summary</div></div><div class="panel-body" id="recording-summary"><div class="empty">Select a recording</div></div></div><div class="panel" style="margin-top:10px"><div class="panel-header"><div class="panel-title"><i data-lucide="git-compare"></i>Compare recordings</div></div><div class="panel-body"><div class="comparison-select"><select class="input" id="compare-a"></select><select class="input" id="compare-b"></select></div><button class="btn btn-sm" id="compare-load" style="margin-top:8px">Load comparison</button></div></div></div></div>
+      <div class="panel replay-panel"><div class="panel-header"><div class="panel-title"><i data-lucide="play"></i>Flight replay</div><span class="mono small" id="replay-time">00:00.0 / 00:00.0</span></div><div class="panel-body"><input class="timeline" id="replay-timeline" type="range" min="0" max="1000" value="0"><div class="replay-controls"><button class="btn btn-sm" id="replay-toggle" disabled><i data-lucide="play"></i>Play</button><button class="btn btn-sm" id="replay-back"><i data-lucide="rewind"></i>−5 s</button><button class="btn btn-sm" id="replay-forward"><i data-lucide="fast-forward"></i>+5 s</button><select class="input" id="replay-speed" style="width:75px"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select><span class="small muted" id="replay-name">No recording loaded</span></div></div></div>
+      <div class="panel" style="margin-top:10px"><div class="panel-header"><div class="panel-title"><i data-lucide="chart-line"></i>Recording comparison</div></div><div class="chart-wrap" style="height:260px"><canvas id="chart-recording-compare"></canvas></div></div>
+    </section>
+
+    <section class="view" id="view-performance">
+      <div class="section-head"><div><h1>Performance Analysis</h1><p>Engineering plots and exports from recorded Python telemetry.</p></div><div class="section-actions"><select class="input" id="performance-recording" style="width:240px"></select><button class="btn btn-sm" id="export-csv"><i data-lucide="download"></i>CSV</button><button class="btn btn-sm" id="export-json"><i data-lucide="download"></i>JSON</button><button class="btn btn-sm btn-primary" id="export-pdf"><i data-lucide="file-text"></i>PDF report</button></div></div>
+      <div id="performance-summary" class="summary-grid"></div><div class="chart-grid" style="margin-top:10px"><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Airspeed & ground speed</div></div><div class="chart-wrap"><canvas id="chart-perf-speed"></canvas></div></div><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Altitude & vertical speed</div></div><div class="chart-wrap"><canvas id="chart-perf-altitude"></canvas></div></div><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Angle of attack & load factor</div></div><div class="chart-wrap"><canvas id="chart-perf-aero"></canvas></div></div><div class="panel chart-panel"><div class="panel-header"><div class="panel-title">Lift, drag & thrust</div></div><div class="chart-wrap"><canvas id="chart-perf-forces"></canvas></div></div><div class="panel chart-panel wide"><div class="panel-header"><div class="panel-title">Ground track</div></div><div class="chart-wrap"><canvas id="chart-perf-track"></canvas></div></div></div>
+    </section>
+
+    <section class="view" id="view-experiments">
+      <div class="section-head"><div><h1>Experiment Laboratory</h1><p>Run repeatable A/B simulations with consistent initial conditions and isolated physics instances.</p></div></div>
+      <div class="experiments-grid"><div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="flask-conical"></i>Experiment templates</div></div><div id="experiment-templates"></div></div><div class="panel experiment-results"><div class="panel-header"><div class="panel-title" id="experiment-title">Configure experiment</div><button class="btn btn-sm btn-primary" id="run-experiment"><i data-lucide="play"></i>Run A/B test</button></div><div class="panel-body" id="experiment-config"></div><div id="experiment-output" style="padding:0 12px 12px"></div></div></div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="section-head"><div><h1>Settings</h1><p>Application preferences persist in the local SQLite database.</p></div><div class="section-actions"><button class="btn btn-primary" id="save-settings"><i data-lucide="save"></i>Save settings</button></div></div>
+      <div class="settings-grid"><div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="sliders-horizontal"></i>Simulation & display</div></div><div class="panel-body form-grid" id="settings-form"></div></div><div class="panel"><div class="panel-header"><div class="panel-title"><i data-lucide="info"></i>Model information</div></div><div class="panel-body info-list"><b>AeroSim 1.0.0</b><br>Educational 6-DOF flight physics studio.<br><br><b>Frames:</b> NED inertial, body x-forward / y-right / z-down.<br><b>Integration:</b> fixed-step RK4; quaternion attitude.<br><b>Atmosphere:</b> simplified ISA with manual density override.<br><b>Validity:</b> subsonic, quasi-steady aerodynamics and simplified stall.<br><br><span class="amber">Not a certified flight training device. Do not use for real-world aircraft operation or flight planning.</span><br><br><a href="/docs" target="_blank" class="accent">Open interactive API documentation</a></div></div></div>
+    </section>
+  </main>
+</div><div class="toast-container" id="toasts"></div>
+<script src="/static/vendor/three.min.js"></script><script src="/static/vendor/chart.umd.min.js"></script><script src="/static/vendor/lucide.min.js"></script>
+<script src="/static/js/api.js"></script><script src="/static/js/instruments.js"></script><script src="/static/js/simulator.js"></script><script src="/static/js/charts.js"></script><script src="/static/js/aircraft.js"></script><script src="/static/js/labs.js"></script><script src="/static/js/recorder.js"></script><script src="/static/js/app.js"></script>
+</body></html>

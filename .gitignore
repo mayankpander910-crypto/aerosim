@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+data/database/*.db*
+data/recordings/*.json
+data/reports/*.pdf
+*.log
+.DS_Store
+.vscode/
+.idea/
